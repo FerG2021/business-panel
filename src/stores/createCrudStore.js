@@ -41,7 +41,10 @@ export function createCrudStore({
             async createItem(payload) {
                 const created = await service.create(payload);
                 const record = getRecordClass().from(created);
-                this.items.unshift(record);
+                const exists = this.items.some((item) => item.id === record.id);
+                if (!exists) {
+                    this.items.unshift(record);
+                }
                 return record;
             },
 

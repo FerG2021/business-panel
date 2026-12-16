@@ -1,6 +1,7 @@
 import axios from 'axios';
 import { useAuthStore } from '@/stores/auth';
 import { useTenantStore } from '@/stores/tenant';
+import { getEcho } from '@/services/echo';
 import router from '@/router/router';
 
 const apiClient = axios.create({
@@ -16,6 +17,13 @@ apiClient.interceptors.request.use((config) => {
     if (token) {
         config.headers.Authorization = `Bearer ${token}`;
     }
+
+    const echo = getEcho();
+    const socketId = echo?.socketId();
+    if (socketId) {
+        config.headers['X-Socket-ID'] = socketId;
+    }
+
     return config;
 });
 

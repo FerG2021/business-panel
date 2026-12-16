@@ -6,7 +6,14 @@ export function setupRouterGuards(router) {
         const authStore = useAuthStore();
         const tenantStore = useTenantStore();
 
-        if (authStore.isAuthenticated && !authStore.sessionVerified) {
+        if (!authStore.isAuthenticated) {
+            if (to.meta.guestOnly || to.name === 'login') {
+                return true;
+            }
+            return { name: 'login' };
+        }
+
+        if (!authStore.sessionVerified) {
             try {
                 await authStore.fetchMe();
             } catch {
@@ -16,7 +23,7 @@ export function setupRouterGuards(router) {
             }
         }
 
-        if (authStore.isAuthenticated && !tenantStore.hasTenant) {
+        if (!tenantStore.hasTenant) {
             const slug = authStore.tenant?.slug;
 
             if (slug) {
@@ -35,11 +42,11 @@ export function setupRouterGuards(router) {
             }
         }
 
-        if (to.meta.requiresAuth && !authStore.isAuthenticated) {
+        if ((to.meta.requiresAuth || to.meta.requiresTenant) && !authStore.isAuthenticated) {
             return { name: 'login' };
         }
 
-        if (to.meta.guestOnly && authStore.isAuthenticated && tenantStore.hasTenant) {
+        if ((to.meta.guestOnly || to.name === 'root') && tenantStore.hasTenant) {
             return { name: tenantStore.defaultRouteName };
         }
 

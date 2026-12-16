@@ -28,7 +28,8 @@ const router = createRouter({
             children: [
                 {
                     path: '',
-                    redirect: () => ({ name: useTenantStore().defaultRouteName })
+                    name: 'root',
+                    component: { render: () => null }
                 },
                 ...getAllModuleRoutes()
             ]

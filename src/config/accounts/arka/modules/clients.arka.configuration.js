@@ -25,6 +25,11 @@ export default {
                 sortable: true
             },
             {
+                header: 'Dirección',
+                field: 'address',
+                sortable: true
+            },
+            {
                 header: 'Activo',
                 field: 'isActive',
                 sortable: true
