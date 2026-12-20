@@ -1,8 +1,10 @@
-import clientsArkaConfig from './modules/clients.arka.configuration.js';
+import ClientsConfig from './modules/clients.arka.configuration.js';
+import CategoriesConfig from './modules/categories.arka.configuration.js';
 
 export default {
-    enabled: ['clients'],
+    enabled: ['clients', 'categories'],
     overrides: {
-        clients: clientsArkaConfig
+        clients: ClientsConfig,
+        categories: CategoriesConfig
     }
 };

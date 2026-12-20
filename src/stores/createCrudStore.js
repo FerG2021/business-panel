@@ -20,6 +20,7 @@ export function createCrudStore({
         state: () => ({
             items: [],
             loading: false,
+            loaded: false,
             ...extraState()
         }),
 
@@ -28,14 +29,27 @@ export function createCrudStore({
         },
 
         actions: {
-            async fetchAll() {
+            async fetchAll({ force = false } = {}) {
+                if ((this.loaded && !force) || this.loading) {
+                    return this.items;
+                }
+
                 this.loading = true;
                 try {
-                    const rawItems = await service.getAll();
-                    this.items = getRecordClass().fromList(rawItems);
+                    const data = await service.getAll();
+                    const rawList = Array.isArray(data) ? data : data?.data || [];
+                    this.items = getRecordClass().fromList(rawList);
+                    this.loaded = true;
+                    return this.items;
                 } finally {
                     this.loading = false;
                 }
+            },
+
+            reset() {
+                this.items = [];
+                this.loading = false;
+                this.loaded = false;
             },
 
             async createItem(payload) {

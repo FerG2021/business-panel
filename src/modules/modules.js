@@ -140,3 +140,30 @@ export function unsubscribeModulesFromChannel(channel, enabledModules = []) {
         mod.unsubscribe(channel);
     });
 }
+
+export const preloadEnabledModules = async (enabledModules = []) => {
+    const tasks = Object.values(moduleRealtimeFiles)
+        .map((mod) => mod.default)
+        .filter(
+            (mod) => mod && enabledModules.includes(mod.key) && typeof mod.useStore === 'function'
+        )
+        .map((mod) => {
+            const store = mod.useStore();
+            return typeof store.fetchAll === 'function' ? store.fetchAll() : Promise.resolve();
+        });
+
+    await Promise.allSettled(tasks);
+};
+
+export const resetAllModules = () => {
+    Object.values(moduleRealtimeFiles)
+        .map((mod) => mod.default)
+        .forEach((mod) => {
+            if (mod && typeof mod.useStore === 'function') {
+                const store = mod.useStore();
+                if (typeof store.reset === 'function') {
+                    store.reset();
+                }
+            }
+        });
+};

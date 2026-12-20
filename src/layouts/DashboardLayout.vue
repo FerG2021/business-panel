@@ -6,7 +6,11 @@ import { useTenantStore } from '@/stores/tenant';
 import { useUiStore } from '@/stores/ui';
 import { getEcho } from '@/services/echo';
 import Toast from 'primevue/toast';
-import { subscribeModulesToChannel, unsubscribeModulesFromChannel } from '@/modules/modules';
+import {
+    subscribeModulesToChannel,
+    unsubscribeModulesFromChannel,
+    preloadEnabledModules
+} from '@/modules/modules';
 
 export default {
     name: 'DashboardLayout',
@@ -40,8 +44,8 @@ export default {
         }
     },
     mounted() {
-        useTenantStore().applyTenantTheme();
         this.connectTenantChannel();
+        preloadEnabledModules(this.enabledModules);
     },
     beforeUnmount() {
         this.leaveTenantChannel();

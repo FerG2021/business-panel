@@ -1,6 +1,7 @@
 import { defineStore } from 'pinia';
 import apiClient from '@/api/axios';
 import { initEcho, disconnectEcho } from '@/services/echo';
+import { resetAllModules } from '@/modules/modules';
 
 export const useAuthStore = defineStore('auth', {
     state: () => ({
@@ -58,6 +59,7 @@ export const useAuthStore = defineStore('auth', {
             const currentToken = this.token;
 
             disconnectEcho();
+            resetAllModules();
             this.token = null;
             this.user = null;
             this.tenant = null;
